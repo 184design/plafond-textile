@@ -41,10 +41,10 @@ ul.leg{list-style:none;padding-left:0}
 </section>
 <aside>
 <h2>Principe</h2>
-<ul><li>Lés de voile M1 / B-s1,d0 blanc translucide, suspendus en boucles entre des lignes parallèles à +5,29 m, entraxe 2,00 m ; points bas de +2,55 à +4,95 m.</li><li>Suspension sous les pannes Z200 existantes par pince de poutre, sans perçage ni soudure ; suspente câble Ø2 avec régleur autobloquant pour la mise à niveau.</li><li>Les deux lés voisins d’une même ligne partagent le même porteur.</li><li>Quatre systèmes d’accroche à comparer (boutons « Système ») : tous permettent de décrocher un lé sans outil pour l’entretien.</li><li>Maquette de principe : sections, entraxes et nombre de points de suspension à confirmer au relevé et par note de calcul.</li></ul>
+<ul><li>Lés de voile M1 / B-s1,d0 blanc translucide, suspendus en boucles entre des lignes parallèles à +5,29 m, entraxe 2,00 m ; points bas de +2,55 à +4,95 m.</li><li>Suspension sous les pannes Z200 existantes par pince de poutre, sans perçage ni soudure ; suspente câble Ø2 avec régleur autobloquant pour la mise à niveau.</li><li>Les deux lés voisins d’une même ligne partagent le même porteur.</li><li>Trois systèmes d’accroche à comparer (boutons « Système ») : tous permettent de décrocher un lé sans outil pour l’entretien.</li><li>Maquette de principe : sections, entraxes et nombre de points de suspension à confirmer au relevé et par note de calcul.</li></ul>
 <h2>Légende</h2>
-<ul class="leg"><li><span class="key" style="background:#f7f5ef"></span>Voile M1 (translucide)</li><li><span class="key" style="background:#c8ccd0"></span>Porteur : câble inox, tube ou rail alu</li><li><span class="key" style="background:#aeb3b8"></span>Pinces, suspentes, crochets, visserie</li><li><span class="key" style="background:#9aa1a7"></span>Charpente et façade existantes</li></ul>
-<div class="cart"><div><span>184Design</span><span>Bureau d’études</span></div><div><span>Objet</span><span>Plafond textile en boucles</span></div><div><span>Variantes</span><span>4 systèmes d’accroche</span></div><div><span>Version</span><span>V1 – 04/12/2026</span></div></div>
+<ul class="leg"><li><span class="key" style="background:#f7f5ef"></span>Voile M1 (translucide)</li><li><span class="key" style="background:#c8ccd0"></span>Porteur : câble inox ou rail alu</li><li><span class="key" style="background:#aeb3b8"></span>Pinces, suspentes, crochets, visserie</li><li><span class="key" style="background:#9aa1a7"></span>Charpente et façade existantes</li></ul>
+<div class="cart"><div><span>184Design</span><span>Bureau d’études</span></div><div><span>Objet</span><span>Plafond textile en boucles</span></div><div><span>Variantes</span><span>3 systèmes d’accroche</span></div><div><span>Version</span><span>V2 – 04/12/2026</span></div></div>
 </aside>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -120,9 +120,8 @@ const CONFIG={
   options:[
     {cle:'sys',libelle:'Système',defaut:'c1',choix:[
       {valeur:'c1',libelle:'1 · Câble + fourreau velcro'},
-      {valeur:'t2',libelle:'2 · Tubes + fourreaux fermés'},
-      {valeur:'r3',libelle:'3 · Rail alu + jonc'},
-      {valeur:'g4',libelle:'4 · Câble + tête de rideau à crochets'}]},
+      {valeur:'g4',libelle:'2 · Câble + tête de rideau à crochets'},
+      {valeur:'r3',libelle:'3 · Rail alu + jonc'}]},
     {cle:'tis',libelle:'Voile',defaut:'o',choix:[{valeur:'o',libelle:'Normal'},{valeur:'t',libelle:'Transparent'}]}
   ],
   vues:{
@@ -143,9 +142,8 @@ const desc=document.createElement('p');desc.className='hint';desc.style.cssText=
 document.getElementById('bar').after(desc);
 const TEXTES={
  c1:'<b>1 · Câble tendu + fourreau velcro</b> (solution du dossier). Câble inox Ø4 tendu de façade à façade, repris par une suspente sous chaque panne (environ tous les 2 m). Chaque lé porte en rive un fourreau ouvrant fermé par velcro, fendu au droit des suspentes. Dépose : ouvrir le velcro, sans détendre le câble. Ancrages et tendeurs en façade.',
- t2:'<b>2 · Tubes alu + fourreaux fermés.</b> Tubes alu Ø25 de 2 m, réunis sous chaque panne par une accroche double suspendue : aucun ancrage en façade. Les lés ont des fourreaux cousus fermés, un par tube, avec une encoche à chaque accroche. Dépose : déverrouiller l’accroche, sortir le tube puis le lé. Lignes parfaitement droites, sans velcro.',
  r3:'<b>3 · Rail alu + jonc.</b> Rail alu anodisé 44 × 17 mm continu, suspendu sous chaque panne par une vis à œillet coulissante : aucun ancrage en façade. Un jonc souple cousu en rive de chaque lé glisse dans l’une des deux gorges du rail. Dépose : retirer l’embout en bout de rail et faire glisser le lé. Ligne haute nette, sans velcro ni fentes.',
- g4:'<b>4 · Câble tendu + tête de rideau à crochets.</b> Même câble que la solution 1. Un galon à boucles (type ruflette) est cousu sur le voile quelques centimètres <i>sous</i> son bord haut. Des crochets inox (environ 3 par mètre) passent dans les boucles du galon et se posent sur le câble. La bande de voile au-dessus du galon (la tête) remonte devant le câble et cache complètement les crochets. Dépose : soulever le lé et décrocher les crochets, sans outil. Pas de velcro ; les suspentes passent entre deux crochets.'
+ g4:'<b>2 · Câble tendu + tête de rideau à crochets.</b> Même câble que la solution 1. Un galon à boucles (type ruflette) est cousu sur le voile quelques centimètres <i>sous</i> son bord haut. Des crochets inox (environ 3 par mètre) passent dans les boucles du galon et se posent sur le câble. La bande de voile au-dessus du galon (la tête) remonte devant le câble et cache complètement les crochets. Dépose : soulever le lé et décrocher les crochets, sans outil. Pas de velcro ; les suspentes passent entre deux crochets.'
 };
 
 function profil(z0,yb,yh){const d=yh-yb;return new THREE.CatmullRomCurve3([[z0,yh],[z0+0.04,yh-d*0.45],[z0+0.3,yb+0.18],[z0+1,yb],[z0+1.7,yb+0.18],[z0+1.96,yh-d*0.45],[z0+2,yh]].map(p=>new THREE.Vector3(0,p[1],p[0])));}
