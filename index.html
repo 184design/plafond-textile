@@ -122,7 +122,7 @@ const CONFIG={
       {valeur:'c1',libelle:'1 · Câble + fourreau velcro'},
       {valeur:'t2',libelle:'2 · Tubes + fourreaux fermés'},
       {valeur:'r3',libelle:'3 · Rail alu + jonc'},
-      {valeur:'g4',libelle:'4 · Câble + tête à crochets'}]},
+      {valeur:'g4',libelle:'4 · Câble + tête de rideau à crochets'}]},
     {cle:'tis',libelle:'Voile',defaut:'o',choix:[{valeur:'o',libelle:'Normal'},{valeur:'t',libelle:'Transparent'}]}
   ],
   vues:{
@@ -145,7 +145,7 @@ const TEXTES={
  c1:'<b>1 · Câble tendu + fourreau velcro</b> (solution du dossier). Câble inox Ø4 tendu de façade à façade, repris par une suspente sous chaque panne (environ tous les 2 m). Chaque lé porte en rive un fourreau ouvrant fermé par velcro, fendu au droit des suspentes. Dépose : ouvrir le velcro, sans détendre le câble. Ancrages et tendeurs en façade.',
  t2:'<b>2 · Tubes alu + fourreaux fermés.</b> Tubes alu Ø25 de 2 m, réunis sous chaque panne par une accroche double suspendue : aucun ancrage en façade. Les lés ont des fourreaux cousus fermés, un par tube, avec une encoche à chaque accroche. Dépose : déverrouiller l’accroche, sortir le tube puis le lé. Lignes parfaitement droites, sans velcro.',
  r3:'<b>3 · Rail alu + jonc.</b> Rail alu anodisé 44 × 17 mm continu, suspendu sous chaque panne par une vis à œillet coulissante : aucun ancrage en façade. Un jonc souple cousu en rive de chaque lé glisse dans l’une des deux gorges du rail. Dépose : retirer l’embout en bout de rail et faire glisser le lé. Ligne haute nette, sans velcro ni fentes.',
- g4:'<b>4 · Câble tendu + tête à crochets.</b> Même câble que la solution 1. Un galon cousu en tête de chaque lé, comme une tête de rideau, porte des crochets inox (environ 3 par mètre) posés sur le câble ; la tête dépasse de quelques centimètres et cache les crochets. Dépose : décrocher les crochets, sans outil. Pas de velcro ; les suspentes passent entre deux crochets.'
+ g4:'<b>4 · Câble tendu + tête de rideau à crochets.</b> Même câble que la solution 1. Un galon à boucles (type ruflette) est cousu sur le voile quelques centimètres <i>sous</i> son bord haut. Des crochets inox (environ 3 par mètre) passent dans les boucles du galon et se posent sur le câble. La bande de voile au-dessus du galon (la tête) remonte devant le câble et cache complètement les crochets. Dépose : soulever le lé et décrocher les crochets, sans outil. Pas de velcro ; les suspentes passent entre deux crochets.'
 };
 
 function profil(z0,yb,yh){const d=yh-yb;return new THREE.CatmullRomCurve3([[z0,yh],[z0+0.04,yh-d*0.45],[z0+0.3,yb+0.18],[z0+1,yb],[z0+1.7,yb+0.18],[z0+1.96,yh-d*0.45],[z0+2,yh]].map(p=>new THREE.Vector3(0,p[1],p[0])));}
@@ -181,7 +181,7 @@ function construire(s){
   // Voile
   BAS.forEach((yb,i)=>{const z0=LIGNES[i];
     if(sys==='r3')voile(z0,yb,Y-0.012,0.011,-0.011,dyn);
-    else if(sys==='g4')voile(z0,yb,Y+0.035,0.012,-0.012,dyn);
+    else if(sys==='g4')voile(z0,yb,Y+0.045,0.02,-0.02,dyn);
     else voile(z0,yb,Y-0.02,0.02,-0.02,dyn);});
   LIGNES.forEach((z,li)=>{
     const cotes=[];if(li>0)cotes.push(-1);if(li<LIGNES.length-1)cotes.push(1); // lés de part et d'autre
@@ -194,9 +194,12 @@ function construire(s){
         tubeX(0.022,a,b,MBLANC,Y,z+sg*0.012,dyn);                                  // fourreau ouvrant
         tubeX(0.006,a,b,M(0xe3e6e8),Y+0.02,z+sg*0.012,dyn);}));                    // bande velcro
       else cotes.forEach(sg=>{
-        box(X1-X0,0.075,0.004,MBLANC,(X0+X1)/2,Y+0.0,z+sg*0.012,dyn);            // galon (tête)
-        for(let x=X0+0.15;x<X1;x+=0.33){if(PANNES.some(p=>Math.abs(p-x)<0.06))continue;
-          const h=new THREE.Mesh(new THREE.TorusGeometry(0.009,0.0015,6,12,Math.PI),MAT.inox);h.position.set(x,Y+0.002,z+sg*0.004);h.rotation.y=Math.PI/2;dyn.add(h);}});
+        const zt=z+sg*0.016;
+        box(X1-X0,0.025,0.003,M(0xe9e7e1),(X0+X1)/2,Y-0.032,zt+sg*0.002,dyn);       // galon à boucles cousu sous le bord
+        for(let x=X0+0.15;x<X1;x+=0.33){if(PANNES.some(p=>Math.abs(p-x)<0.06))continue; // crochets inox : galon -> câble
+          seg([x,Y-0.035,zt],[x,Y+0.004,zt],0.0012,MAT.inox,dyn);seg([x,Y+0.004,zt],[x,Y+0.006,z],0.0012,MAT.inox,dyn);
+          seg([x,Y+0.006,z],[x,Y-0.004,z-sg*0.005],0.0012,MAT.inox,dyn);}
+      });
     }
     if(sys==='t2'){
       troncons(0.06).forEach(([a,b])=>{tubeX(0.0125,a,b,MAT.aluBrut,Y,z,dyn);
