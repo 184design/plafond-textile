@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>184Design – Plafond textile en boucles – systèmes d’accroche – maquette de principe</title>
+<style>
+:root{--ink:#1d2b3a;--muted:#5f6b77;--line:#c9cfd5;--paper:#f6f7f8;--accent:#c4512b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+main{max-width:1200px;margin:0 auto;padding:24px 20px 32px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+#view{width:100%;height:68vh;min-height:420px;border:1px solid var(--line);background:#dfe6ea;cursor:grab;touch-action:none;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--muted)}
+.bar .lab{margin-left:8px}.bar .lab:first-child{margin-left:0}
+button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;cursor:pointer}
+button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+aside{font-size:14px;line-height:1.55}
+aside h2{font-size:15px;font-weight:500;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+aside ul{margin:0 0 20px;padding-left:18px}aside li{margin-bottom:6px}
+ul.leg{list-style:none;padding-left:0}
+.key{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;border:1px solid #888}
+.cart{border:1px solid var(--ink);font-size:13px;margin-top:8px}
+.cart div{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;border-top:1px solid var(--line)}
+.cart div:first-child{border-top:0;font-weight:500}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<section>
+<h1>Plafond textile en boucles – systèmes d’accroche</h1>
+<p class="sub">Maquette de principe – tronçon représentatif (3 lés sur 9 m) – cotes, entraxes et sections à confirmer au relevé</p>
+<canvas id="view" aria-label="Maquette 3D de principe"></canvas>
+<div class="bar" id="bar"></div>
+<p class="hint">Glisser pour tourner autour, molette ou pincement pour zoomer.</p>
+</section>
+<aside>
+<h2>Principe</h2>
+<ul><li>Lés de voile M1 / B-s1,d0 blanc translucide, suspendus en boucles entre des lignes parallèles à +5,29 m, entraxe 2,00 m ; points bas de +2,55 à +4,95 m.</li><li>Suspension sous les pannes Z200 existantes par pince de poutre, sans perçage ni soudure ; suspente câble Ø2 avec régleur autobloquant pour la mise à niveau.</li><li>Les deux lés voisins d’une même ligne partagent le même porteur.</li><li>Quatre systèmes d’accroche à comparer (boutons « Système ») : tous permettent de décrocher un lé sans outil pour l’entretien.</li><li>Maquette de principe : sections, entraxes et nombre de points de suspension à confirmer au relevé et par note de calcul.</li></ul>
+<h2>Légende</h2>
+<ul class="leg"><li><span class="key" style="background:#f7f5ef"></span>Voile M1 (translucide)</li><li><span class="key" style="background:#c8ccd0"></span>Porteur : câble inox, tube ou rail alu</li><li><span class="key" style="background:#aeb3b8"></span>Pinces, suspentes, crochets, visserie</li><li><span class="key" style="background:#9aa1a7"></span>Charpente et façade existantes</li></ul>
+<div class="cart"><div><span>184Design</span><span>Bureau d’études</span></div><div><span>Objet</span><span>Plafond textile en boucles</span></div><div><span>Variantes</span><span>4 systèmes d’accroche</span></div><div><span>Version</span><span>V1 – 04/12/2026</span></div></div>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Bibliothèque commune des maquettes 184Design — three.js r128, unités en mètres, Y vers le haut.
+const cvs=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0xdfe6ea);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xdfe6ea,16,40);
+const cam=new THREE.PerspectiveCamera(45,1,0.05,120);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,0.8));
+const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(6,10,8);scene.add(sun);
+
+// Matières standard (garder ce code couleur d'un projet à l'autre)
+const M=c=>new THREE.MeshLambertMaterial({color:c});
+const MAT={
+  alu:M(0xf4f2ec),       // alu thermolaqué blanc : structure à fabriquer
+  aluBrut:M(0xc8ccd0),   // alu brut ou anodisé
+  inox:M(0xaeb3b8),      // pinces, colliers, visserie
+  acierNoir:M(0x2f3336), // acier peint noir
+  bois:M(0xc9a676),      // CP, bois clair
+  mdfNoir:M(0x2b2b2b),
+  existant:M(0x9aa1a7),  // structure existante générique
+  sombre:M(0x2a2f33),
+  pierre:M(0xd9d2c3),
+  vitrine:M(0x26303a),
+  sol:M(0xaaa79f),
+  route:M(0x55585c)
+};
+const ROUGE_SECU=0xd85a30; // câbles antichute, élingues de sécurité : toujours cette couleur
+
+// Primitives. p = parent (groupe), par défaut la scène.
+function box(w,h,d,mat,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(p||scene).add(m);return m;}
+// Tube rond ; axe 'y' (défaut), 'x' ou 'z'.
+function cyl(r,len,mat,x,y,z,p,axe){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,12),mat);if(axe==='x')c.rotation.z=Math.PI/2;if(axe==='z')c.rotation.x=Math.PI/2;c.position.set(x,y,z);(p||scene).add(c);return c;}
+// Tube rond entre deux points [x,y,z] : jambes de force, haubans, tirants.
+function seg(a,b,r,mat,p){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const d=new THREE.Vector3().subVectors(B,A);const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),mat);c.position.copy(A).add(B).multiplyScalar(0.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());(p||scene).add(c);return c;}
+// Tube cintré : 3 points = courbe de Bézier (départ, point de contrôle, arrivée) ; plus = courbe lissée.
+function courbe(points,r,mat,p){const pts=points.map(v=>new THREE.Vector3(...v));const cv=pts.length===3?new THREE.QuadraticBezierCurve3(...pts):new THREE.CatmullRomCurve3(pts);const m=new THREE.Mesh(new THREE.TubeGeometry(cv,40,r,8,false),mat);(p||scene).add(m);return m;}
+// Câble fin (antichute, élingue, câble de suspension).
+function cable(a,b,couleur,p){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]),new THREE.LineBasicMaterial({color:couleur||ROUGE_SECU}));(p||scene).add(l);return l;}
+// Pince « sandwich » sous un élément existant : mâchoire basse à y, haute à y+ep.
+function pince(x,y,z,p,ep){ep=ep||0.12;box(0.07,0.02,0.05,MAT.inox,x,y,z,p);box(0.07,0.015,0.05,MAT.inox,x,y+ep,z,p);box(0.01,ep,0.01,MAT.inox,x+0.03,y+ep/2,z,p);}
+function groupe(x,y,z,p){const g=new THREE.Group();g.position.set(x||0,y||0,z||0);(p||scene).add(g);return g;}
+
+// Visuel textile ou panneau imprimé, recto verso. Le haut du visuel est à l'origine du groupe et il descend de h.
+// opt : couleur, texte, sousTexte, basArrondi (bool), normale ('x' : plan YZ, ou 'z' : plan XY).
+// Jamais de logo ni de visuel réel du client : texte générique uniquement.
+function visuel(w,h,opt,p){opt=opt||{};const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*h/w);const x=c.getContext('2d');const W=c.width,Hc=c.height;
+x.fillStyle=opt.couleur||'#2f9e6a';x.beginPath();x.moveTo(0,0);x.lineTo(W,0);
+if(opt.basArrondi){x.lineTo(W,Hc*0.86);x.quadraticCurveTo(W/2,Hc*1.12,0,Hc*0.86);}else{x.lineTo(W,Hc);x.lineTo(0,Hc);}
+x.closePath();x.fill();x.fillStyle='#ffffff';x.textAlign='center';x.font='500 34px sans-serif';x.fillText(opt.texte||'VISUEL',W/2,Hc*0.45);
+x.font='22px sans-serif';x.fillText(opt.sousTexte||'',W/2,Hc*0.45+34);
+const t=new THREE.CanvasTexture(c);t.anisotropy=8;const fm=new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:0.4});
+const g=new THREE.Group();const nx=(opt.normale||'x')==='x';const rot=nx?Math.PI/2:0;
+[[rot,0.006],[rot+Math.PI,-0.006]].forEach(([r,o])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),fm);m.rotation.y=r;if(nx)m.position.x=o;else m.position.z=o;m.position.y=-h/2;g.add(m);});
+(p||scene).add(g);return g;}
+
+// Texture de grille / métal déployé (losanges) pour un plan horizontal.
+function grilleTexture(repX,repY,couleur){const mc=document.createElement('canvas');mc.width=mc.height=64;const g=mc.getContext('2d');g.strokeStyle=couleur||'rgba(225,225,220,0.95)';g.lineWidth=5;g.beginPath();g.moveTo(32,0);g.lineTo(64,32);g.lineTo(32,64);g.lineTo(0,32);g.closePath();g.stroke();const t=new THREE.CanvasTexture(mc);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repX,repY);t.anisotropy=8;return t;}
+function planHorizontal(w,d,tex,x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);scene.add(m);return m;}
+// Personnage de 1,75 m pour l'échelle : en mettre un dans chaque maquette.
+function silhouette(x,z){const g=groupe(x,0,z);const b=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.2,1.45,12),M(0x3d4a5c));b.position.y=0.73;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,12),M(0xc9a184));h.position.y=1.6;g.add(h);return g;}
+
+// Ce qui dépend des options (format, variante…) se crée dans le groupe dyn, reconstruit à chaque clic.
+let dyn=groupe();
+function resetDyn(){scene.remove(dyn);dyn=groupe();}
+
+</script>
+<script>
+// Plafond textile en boucles – tronçon représentatif. Repère : X le long des lignes (façade en x=0), Z en travers (lignes à z=0,2,4,6), Y vers le haut.
+const CONFIG={
+  options:[
+    {cle:'sys',libelle:'Système',defaut:'c1',choix:[
+      {valeur:'c1',libelle:'1 · Câble + fourreau velcro'},
+      {valeur:'t2',libelle:'2 · Tubes + fourreaux fermés'},
+      {valeur:'r3',libelle:'3 · Rail alu + jonc'},
+      {valeur:'g4',libelle:'4 · Câble + tête à crochets'}]},
+    {cle:'tis',libelle:'Voile',defaut:'o',choix:[{valeur:'o',libelle:'Normal'},{valeur:'t',libelle:'Transparent'}]}
+  ],
+  vues:{
+    salle:{libelle:'Depuis le sol',cible:[4.5,4.4,3],th:2.3,ph:1.72,r:11},
+    coupe:{libelle:'Coupe (la vague)',cible:[4.5,4.6,3],th:Math.PI/2,ph:1.58,r:15},
+    cote:{libelle:'Côté',cible:[4.5,5.4,3],th:Math.PI,ph:1.55,r:13},
+    detail:{libelle:'Zoom accroche',cible:[3.5,5.29,2],th:0.5,ph:0.95,r:0.75},
+    facade:{libelle:'Zoom façade',cible:[0.25,5.29,2],th:1.0,ph:1.0,r:1.0}
+  }
+};
+const Y=5.29, LIGNES=[0,2,4,6], BAS=[4.10,2.75,3.55], X0=0.5, X1=9, PANNES=[1.5,3.5,5.5,7.5];
+const MVOILE=new THREE.MeshLambertMaterial({color:0xf7f5ef,side:THREE.DoubleSide,transparent:true,opacity:0.85});
+const MSUSP=new THREE.LineBasicMaterial({color:0x6b7178});
+const MBLANC=M(0xffffff);
+
+// Description de la variante sous les boutons
+const desc=document.createElement('p');desc.className='hint';desc.style.cssText='font-size:14px;color:#1d2b3a;background:#fff;border:1px solid #c9cfd5;padding:10px 12px;margin-top:10px;line-height:1.5';
+document.getElementById('bar').after(desc);
+const TEXTES={
+ c1:'<b>1 · Câble tendu + fourreau velcro</b> (solution du dossier). Câble inox Ø4 tendu de façade à façade, repris par une suspente sous chaque panne (environ tous les 2 m). Chaque lé porte en rive un fourreau ouvrant fermé par velcro, fendu au droit des suspentes. Dépose : ouvrir le velcro, sans détendre le câble. Ancrages et tendeurs en façade.',
+ t2:'<b>2 · Tubes alu + fourreaux fermés.</b> Tubes alu Ø25 de 2 m, réunis sous chaque panne par une accroche double suspendue : aucun ancrage en façade. Les lés ont des fourreaux cousus fermés, un par tube, avec une encoche à chaque accroche. Dépose : déverrouiller l’accroche, sortir le tube puis le lé. Lignes parfaitement droites, sans velcro.',
+ r3:'<b>3 · Rail alu + jonc.</b> Rail alu anodisé 44 × 17 mm continu, suspendu sous chaque panne par une vis à œillet coulissante : aucun ancrage en façade. Un jonc souple cousu en rive de chaque lé glisse dans l’une des deux gorges du rail. Dépose : retirer l’embout en bout de rail et faire glisser le lé. Ligne haute nette, sans velcro ni fentes.',
+ g4:'<b>4 · Câble tendu + tête à crochets.</b> Même câble que la solution 1. Un galon cousu en tête de chaque lé, comme une tête de rideau, porte des crochets inox (environ 3 par mètre) posés sur le câble ; la tête dépasse de quelques centimètres et cache les crochets. Dépose : décrocher les crochets, sans outil. Pas de velcro ; les suspentes passent entre deux crochets.'
+};
+
+function profil(z0,yb,yh){const d=yh-yb;return new THREE.CatmullRomCurve3([[z0,yh],[z0+0.04,yh-d*0.45],[z0+0.3,yb+0.18],[z0+1,yb],[z0+1.7,yb+0.18],[z0+1.96,yh-d*0.45],[z0+2,yh]].map(p=>new THREE.Vector3(0,p[1],p[0])));}
+function voile(z0,yb,yh,zg,zd,p){ // lé entre la ligne z0 et z0+2, rives décalées de zg / zd
+  const c=profil(z0,yb,yh);const n=48,pos=[],idx=[];
+  for(let i=0;i<=n;i++){const t=i/n;const v=c.getPoint(t);const dz=(1-t)*zg+t*zd;[X0,X1].forEach(x=>pos.push(x,v.y,v.z+dz));}
+  for(let i=0;i<n;i++){const a=2*i;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,MVOILE);(p||scene).add(m);return m;}
+function suspente(x,z,yBas,p){
+  pince(x,7.47,z,p,0.04);
+  (p||scene).add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,7.47,z),new THREE.Vector3(x,yBas,z)]),MSUSP));
+  box(0.018,0.035,0.014,MAT.inox,x,yBas+0.45,z,p); // régleur autobloquant
+}
+// Segments entre suspentes, avec un jour de 'gap' au droit de chaque panne
+function troncons(gap){const pts=[X0,...PANNES,X1];const out=[];for(let i=0;i<pts.length-1;i++){const a=pts[i]+(i?gap/2:0),b=pts[i+1]-(i<pts.length-2?gap/2:0);out.push([a,b]);}return out;}
+function tubeX(r,a,b,mat,y,z,p){return cyl(r,b-a,mat,(a+b)/2,y,z,p,'x');}
+
+function construireFixe(){
+  box(0.3,8.2,9,MAT.existant,-0.15,4.1,3);                         // façade
+  box(10,0.1,9,MAT.sol,4.8,-0.05,3);                                 // dalle
+  PANNES.forEach(x=>{ // pannes Z200 (simplifiées)
+    box(0.004,0.2,9,MAT.existant,x,7.57,3);box(0.07,0.004,9,MAT.existant,x+0.035,7.47,3);box(0.07,0.004,9,MAT.existant,x-0.035,7.67,3);});
+  box(10,0.04,9,M(0xd5d9dc),4.8,7.9,3);                              // couverture (indicatif)
+  silhouette(4.6,1.0);
+  scene.fog.near=30;scene.fog.far=70;
+}
+
+function construire(s){
+  MVOILE.opacity=s.tis==='t'?0.22:0.85;MVOILE.depthWrite=s.tis!=='t';
+  desc.innerHTML=TEXTES[s.sys]+' <span style="color:#5f6b77">Maquette de principe, cotes à confirmer au relevé.</span>';
+  const sys=s.sys;
+  // Voile
+  BAS.forEach((yb,i)=>{const z0=LIGNES[i];
+    if(sys==='r3')voile(z0,yb,Y-0.012,0.011,-0.011,dyn);
+    else if(sys==='g4')voile(z0,yb,Y+0.035,0.012,-0.012,dyn);
+    else voile(z0,yb,Y-0.02,0.02,-0.02,dyn);});
+  LIGNES.forEach((z,li)=>{
+    const cotes=[];if(li>0)cotes.push(-1);if(li<LIGNES.length-1)cotes.push(1); // lés de part et d'autre
+    if(sys==='c1'||sys==='g4'){
+      tubeX(0.004,0,X1+0.5,MAT.aluBrut,Y,z,dyn);                                   // câble inox Ø4
+      box(0.015,0.16,0.12,MAT.inox,0.008,Y,z,dyn);                                 // platine d'ancrage
+      tubeX(0.009,0.03,0.22,MAT.inox,Y,z,dyn);                                     // tendeur
+      PANNES.forEach(x=>{suspente(x,z,Y+0.02,dyn);const t=new THREE.Mesh(new THREE.TorusGeometry(0.02,0.0025,6,16),MAT.inox);t.position.set(x,Y,z);t.rotation.y=Math.PI/2;dyn.add(t);});
+      if(sys==='c1')cotes.forEach(sg=>troncons(0.08).forEach(([a,b])=>{
+        tubeX(0.022,a,b,MBLANC,Y,z+sg*0.012,dyn);                                  // fourreau ouvrant
+        tubeX(0.006,a,b,M(0xe3e6e8),Y+0.02,z+sg*0.012,dyn);}));                    // bande velcro
+      else cotes.forEach(sg=>{
+        box(X1-X0,0.075,0.004,MBLANC,(X0+X1)/2,Y+0.0,z+sg*0.012,dyn);            // galon (tête)
+        for(let x=X0+0.15;x<X1;x+=0.33){if(PANNES.some(p=>Math.abs(p-x)<0.06))continue;
+          const h=new THREE.Mesh(new THREE.TorusGeometry(0.009,0.0015,6,12,Math.PI),MAT.inox);h.position.set(x,Y+0.002,z+sg*0.004);h.rotation.y=Math.PI/2;dyn.add(h);}});
+    }
+    if(sys==='t2'){
+      troncons(0.06).forEach(([a,b])=>{tubeX(0.0125,a,b,MAT.aluBrut,Y,z,dyn);
+        cotes.forEach(sg=>tubeX(0.03,a+0.01,b-0.01,MBLANC,Y-0.012,z+sg*0.012,dyn));}); // fourreaux fermés fractionnés
+      PANNES.forEach(x=>{suspente(x,z,Y+0.03,dyn);box(0.07,0.035,0.035,MAT.inox,x,Y+0.008,z,dyn);  // accroche double
+        cyl(0.003,0.05,MAT.inox,x-0.022,Y,z,dyn,'z');cyl(0.003,0.05,MAT.inox,x+0.022,Y,z,dyn,'z');}); // goupilles
+      [X0,X1].forEach(x=>tubeX(0.014,x-0.01,x+0.01,MAT.inox,Y,z,dyn));               // embouts
+    }
+    if(sys==='r3'){
+      box(X1-X0,0.017,0.044,MAT.aluBrut,(X0+X1)/2,Y,z,dyn);                        // rail double gorge
+      [X0,X1].forEach(x=>box(0.012,0.019,0.046,M(0xd9dcdf),x,Y,z,dyn));            // embouts
+      PANNES.forEach(x=>{suspente(x,z,Y+0.03,dyn);const t=new THREE.Mesh(new THREE.TorusGeometry(0.01,0.0025,6,12),MAT.inox);t.position.set(x,Y+0.02,z);t.rotation.y=Math.PI/2;dyn.add(t);});
+      cotes.forEach(sg=>tubeX(0.004,X0,X1,MBLANC,Y-0.004,z+sg*0.011,dyn));         // jonc dans la gorge
+    }
+  });
+}
+
+</script>
+<script>
+// Démarrage commun : caméra orbitale, boutons d'options et de vues générés depuis CONFIG.
+const target=new THREE.Vector3();let th=1,ph=1.6,r=8;
+function resize(){const w=cvs.clientWidth,h=cvs.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+window.addEventListener('resize',resize);
+function view(k){const v=CONFIG.vues[k];target.set(...v.cible);th=v.th;ph=v.ph;r=v.r;}
+function place(){cam.position.set(target.x+r*Math.sin(ph)*Math.sin(th),target.y+r*Math.cos(ph),target.z+r*Math.sin(ph)*Math.cos(th));cam.lookAt(target);}
+const pts=new Map();let lastDist=0;
+cvs.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cvs.setPointerCapture(e.pointerId);cvs.style.cursor='grabbing';});
+cvs.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+if(pts.size===1){th-=(e.clientX-p.x)*0.006;ph=Math.min(2.6,Math.max(0.2,ph-(e.clientY-p.y)*0.005));}
+pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(lastDist)r=Math.min(30,Math.max(0.8,r*lastDist/d));lastDist=d;}});
+const up=e=>{pts.delete(e.pointerId);lastDist=0;cvs.style.cursor='grab';};
+cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
+cvs.addEventListener('wheel',e=>{e.preventDefault();r=Math.min(30,Math.max(0.8,r*(1+Math.sign(e.deltaY)*0.08)));},{passive:false});
+const state={};const bar=document.getElementById('bar');const btns=[];
+function lab(t){const s=document.createElement('span');s.className='lab';s.textContent=t;bar.appendChild(s);}
+(CONFIG.options||[]).forEach(o=>{state[o.cle]=o.defaut;lab(o.libelle);o.choix.forEach(c=>{const b=document.createElement('button');b.textContent=c.libelle;b.onclick=()=>{state[o.cle]=c.valeur;rebuild();};bar.appendChild(b);btns.push({b,cle:o.cle,v:c.valeur});});});
+lab('Vue');Object.entries(CONFIG.vues).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v.libelle;b.onclick=()=>view(k);bar.appendChild(b);});
+function rebuild(){resetDyn();construire(state);btns.forEach(x=>x.b.classList.toggle('on',state[x.cle]===x.v));}
+resize();construireFixe();rebuild();view(Object.keys(CONFIG.vues)[0]);
+const clock=new THREE.Clock();
+(function loop(){if(typeof animer==='function')animer(clock.getElapsedTime(),state);place();renderer.render(scene,cam);requestAnimationFrame(loop);})();
+
+</script>
+</body>
+</html>
